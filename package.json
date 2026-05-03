@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "scripts": {
+    "start:mobile": "cd mobile && npm start",
+    "start:backend": "cd backend && node server.js",
+    "start": "concurrently \"npm run start:mobile\" \"npm run start:backend\""
+  }
+}
