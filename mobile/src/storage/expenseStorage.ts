@@ -1,6 +1,6 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const KEY = 'EXPENSES';
+const KEY = "EXPENSES";
 
 export const saveExpense = async (expense) => {
   try {
@@ -11,7 +11,7 @@ export const saveExpense = async (expense) => {
 
     await AsyncStorage.setItem(KEY, JSON.stringify(expenses));
   } catch (error) {
-    console.log('Error saving expense:', error);
+    console.log("Error saving expense:", error);
   }
 };
 
@@ -20,7 +20,28 @@ export const getExpenses = async () => {
     const data = await AsyncStorage.getItem(KEY);
     return data ? JSON.parse(data) : [];
   } catch (error) {
-    console.log('Error fetching expenses:', error);
+    console.log("Error fetching expenses:", error);
+    return [];
+  }
+};
+
+export const getExpensesByMonthYear = async (month, year) => {
+  try {
+    const expenses = await getExpenses();
+    return expenses.filter((expense) => {
+      if (
+        typeof expense?.month === "string" &&
+        typeof expense?.year === "number"
+      ) {
+        return (
+          expense.month.toLowerCase() == month.toLowerCase() &&
+          expense.year == year
+        );
+      }
+      return false;
+    });
+  } catch (error) {
+    console.log("Error fetching expenses by month and year:", error);
     return [];
   }
 };

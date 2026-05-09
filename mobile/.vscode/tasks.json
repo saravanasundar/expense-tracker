@@ -1,0 +1,20 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Start Expo with Clear Cache",
+			"type": "shell",
+			"command": "npx expo start --clear"
+		},
+		{
+			"label": "Start Expo",
+			"type": "shell",
+			"command": "npx expo start"
+		},
+		{
+			"label": "Start Expo on Port 8082",
+			"type": "shell",
+			"command": "npx expo start --port 8082"
+		}
+	]
+}
