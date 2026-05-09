@@ -1,8 +1,8 @@
-import { View, Text, FlatList, StyleSheet } from 'react-native';
-import { useEffect, useState } from 'react';
-import { getExpenses } from '../src/storage/expenseStorage';
+import { useEffect, useState } from "react";
+import { FlatList, StyleSheet, Text, View } from "react-native";
+import { getExpenses } from "../src/storage/expenseStorage";
 import { COLORS } from "../src/theme/colors";
-import { SPACING } from "../src/theme/spacing";
+import { commonStyles } from "../src/theme/commonStyles";
 
 export default function ExpenseList() {
   const [expenses, setExpenses] = useState([]);
@@ -41,28 +41,26 @@ export default function ExpenseList() {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    padding: SPACING.lg,
-    backgroundColor: COLORS.background
+    ...commonStyles.containerWithPaddingLarge,
   },
   card: {
-    backgroundColor: COLORS.white,
-    padding: SPACING.md,
-    borderRadius: 10,
-    marginBottom: SPACING.sm,
-    flexDirection: 'row',
-    justifyContent: 'space-between'
+    ...commonStyles.cardPadded,
+    ...commonStyles.flexBetween,
+    ...commonStyles.mb2,
   },
   expense: {
-    fontWeight: '600',
-    fontSize: 16
+    fontWeight: "600",
+    fontSize: 16,
+    color: COLORS.text,
   },
   type: {
     fontSize: 12,
-    color: '#888'
+    color: COLORS.textSecondary,
+    ...commonStyles.mt1,
   },
   amount: {
-    fontWeight: '700',
-    fontSize: 16
-  }
+    fontWeight: "700",
+    fontSize: 16,
+    color: COLORS.primary,
+  },
 });

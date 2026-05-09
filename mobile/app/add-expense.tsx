@@ -1,18 +1,19 @@
+import { useState } from "react";
 import {
-  View,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
+  View,
 } from "react-native";
-import { useState } from "react";
 
 import { Dropdown } from "react-native-element-dropdown";
 
-import { COLORS } from "../src/theme/colors";
-import { SPACING } from "../src/theme/spacing";
 import { EXPENSE_OPTIONS } from "../src/constants/expenses";
-import { saveExpense } from '../src/storage/expenseStorage';
+import { saveExpense } from "../src/storage/expenseStorage";
+import { COLORS } from "../src/theme/colors";
+import { commonStyles } from "../src/theme/commonStyles";
+import { SPACING } from "../src/theme/spacing";
 
 export default function AddExpense() {
   const [expense, setExpense] = useState<string>("");
@@ -52,76 +53,49 @@ export default function AddExpense() {
   };
 
   const styles = StyleSheet.create({
-    dropdown: {
-      height: 55,
-      borderWidth: 1,
-      borderColor: errors.expense ? "red" : COLORS.border,
-      borderRadius: 10,
-      paddingHorizontal: 12,
-      backgroundColor: COLORS.white,
+    container: {
+      ...commonStyles.containerWithPaddingLarge,
     },
-
+    inputGroup: {
+      ...commonStyles.mb4,
+    },
+    label: {
+      ...commonStyles.labelLarge,
+      ...commonStyles.mb2,
+    },
+    dropdown: {
+      ...commonStyles.dropdown,
+      borderColor: errors.expense ? COLORS.danger : COLORS.border,
+    },
     dropdownContainer: {
       borderRadius: 10,
       borderColor: COLORS.border,
     },
-
     errorText: {
-      color: "red",
-      fontSize: 12,
-      marginTop: 4,
+      ...commonStyles.errorText,
     },
-
     placeholderStyle: {
-      fontSize: 14,
-      color: COLORS.text,
+      ...commonStyles.dropdownPlaceholder,
     },
-
     selectedTextStyle: {
-      fontSize: 14,
-      color: COLORS.text,
+      ...commonStyles.dropdownSelected,
     },
-
     searchInput: {
       height: 40,
       fontSize: 14,
       borderRadius: 8,
-
-      // ❌ remove default border
       borderWidth: 0,
-      outline: "none",
-
-      // optional: cleaner look
-      backgroundColor: "#f5f5f5",
-      paddingHorizontal: 10,
+      backgroundColor: COLORS.gray100,
+      ...commonStyles.px4,
     },
-
     iconStyle: {
       width: 20,
       height: 20,
     },
-    container: {
-      flex: 1,
-      backgroundColor: COLORS.background,
-      padding: SPACING.lg,
-    },
-    inputGroup: {
-      marginBottom: SPACING.md,
-    },
-    label: {
-      marginBottom: 6,
-      color: COLORS.text,
-      fontWeight: "500",
-    },
     input: {
-      backgroundColor: COLORS.white,
-      padding: SPACING.md,
-      borderRadius: 10,
-      borderWidth: 1,
-      borderColor: errors.amount ? "red" : COLORS.border,
+      ...commonStyles.input,
+      borderColor: errors.amount ? COLORS.danger : COLORS.border,
     },
-
-    // ✅ NEW
     pickerWrapper: {
       backgroundColor: COLORS.white,
       borderRadius: 10,
@@ -129,14 +103,13 @@ export default function AddExpense() {
       borderColor: COLORS.border,
       overflow: "hidden",
     },
-
     typeContainer: {
-      flexDirection: "row",
+      ...commonStyles.flexRow,
       gap: SPACING.sm,
     },
     typeButton: {
       flex: 1,
-      padding: SPACING.md,
+      ...commonStyles.p4,
       borderRadius: 10,
       borderWidth: 1,
       borderColor: COLORS.border,
@@ -146,20 +119,20 @@ export default function AddExpense() {
       backgroundColor: COLORS.primary,
       borderColor: COLORS.primary,
     },
+    activeTypeText: {
+      color: COLORS.white,
+      fontWeight: "500",
+    },
     typeText: {
       color: COLORS.text,
+      fontWeight: "500",
     },
     saveButton: {
-      marginTop: SPACING.lg,
-      backgroundColor: COLORS.primary,
-      padding: SPACING.md,
-      borderRadius: 12,
-      alignItems: "center",
+      ...commonStyles.primaryButton,
+      ...commonStyles.mt6,
     },
     saveText: {
-      color: "#fff",
-      fontWeight: "600",
-      fontSize: 16,
+      ...commonStyles.buttonText,
     },
   });
 
@@ -203,8 +176,8 @@ export default function AddExpense() {
           style={styles.input}
           placeholder="Enter amount"
           keyboardType="numeric"
-          value={amount}
-          onChangeText={setAmount}
+          value={amount ? amount.toString() : ""}
+          onChangeText={(text) => setAmount(text ? parseFloat(text) : null)}
         />
         {errors.amount && <Text style={styles.errorText}>{errors.amount}</Text>}
       </View>
@@ -221,7 +194,14 @@ export default function AddExpense() {
             ]}
             onPress={() => setType("MANDATORY")}
           >
-            <Text style={styles.typeText}>Mandatory</Text>
+            <Text
+              style={[
+                styles.typeText,
+                type === "MANDATORY" && styles.activeTypeText,
+              ]}
+            >
+              Mandatory
+            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -231,7 +211,14 @@ export default function AddExpense() {
             ]}
             onPress={() => setType("NON_MANDATORY")}
           >
-            <Text style={styles.typeText}>Non-Mandatory</Text>
+            <Text
+              style={[
+                styles.typeText,
+                type === "NON_MANDATORY" && styles.activeTypeText,
+              ]}
+            >
+              Non-Mandatory
+            </Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -245,19 +232,19 @@ export default function AddExpense() {
               expense,
               amount,
               type,
-              month: new Date().toLocaleString('default', { month: 'long' }),
+              month: new Date().toLocaleString("default", { month: "long" }),
               year: new Date().getFullYear(),
-              id: Date.now().toString()
+              id: Date.now().toString(),
             };
 
             await saveExpense(data);
 
             // reset form
-            setExpense('');
+            setExpense("");
             setAmount(null);
-            setType('MANDATORY');
+            setType("MANDATORY");
 
-            alert('Expense saved!');
+            alert("Expense saved!");
 
             // TODO: save to storage
           }

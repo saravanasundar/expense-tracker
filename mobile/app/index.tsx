@@ -9,9 +9,11 @@ import {
   getMonthsForDropdown,
   getYearsForDropdown,
 } from "@/src/utils/date-time.util";
+import { FontAwesome } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import { Dropdown } from "react-native-element-dropdown";
 import { COLORS } from "../src/theme/colors";
+import { commonStyles } from "../src/theme/commonStyles";
 import { SPACING } from "../src/theme/spacing";
 
 export default function Home() {
@@ -126,13 +128,7 @@ export default function Home() {
         <Text style={styles.totalExpense}>{totalExpense || "--"}</Text>
       </View>
 
-      <View
-        style={{
-          flexDirection: "row",
-          gap: SPACING.sm,
-          marginBottom: SPACING.md,
-        }}
-      >
+      <View style={styles.expenseSummaryContainer}>
         <View style={styles.totalMandatoryExpenseContainer}>
           <Text style={styles.totalMandatoryTitle}>Mandatory</Text>
           <Text style={styles.totalMandatoryExpense}>
@@ -149,20 +145,52 @@ export default function Home() {
       </View>
 
       <View style={styles.buttonContainer}>
-        <Text style={styles.subtitle}>Quick Actions</Text>
+        <Text style={[styles.subtitle, commonStyles.m0]}>Quick Actions</Text>
 
         <View style={styles.flexRow}>
           <TouchableOpacity
-            style={[styles.button, styles.width50, styles.primaryBtn]}
+            style={[
+              styles.button,
+              commonStyles.flex1,
+              styles.primaryBtn,
+              commonStyles.flexRow,
+              commonStyles.justifyCenter,
+              commonStyles.gapSm,
+            ]}
             onPress={() => router.push("/add-expense")}
           >
+            <FontAwesome
+              name="plus"
+              size={16}
+              style={[
+                commonStyles.buttonIcon,
+                commonStyles.colorWhite,
+                commonStyles.mt1,
+              ]}
+            />
             <Text style={styles.buttonText}>Add Expense</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.button, styles.width50, styles.secondaryBtn]}
+            style={[
+              styles.button,
+              commonStyles.flex1,
+              styles.secondaryBtn,
+              commonStyles.flexRow,
+              commonStyles.justifyCenter,
+              commonStyles.gapSm,
+            ]}
             onPress={() => router.push("/expenses")}
           >
+            <FontAwesome
+              name="list"
+              size={16}
+              style={[
+                commonStyles.buttonIcon,
+                commonStyles.colorWhite,
+                commonStyles.mt1,
+              ]}
+            />
             <Text style={styles.buttonText}>View Expenses</Text>
           </TouchableOpacity>
         </View>
@@ -173,56 +201,56 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   flexRow: {
-    flexDirection: "row",
+    ...commonStyles.flexRow,
     gap: SPACING.sm,
-    display: "flex",
   },
   flexCol: {
     flexDirection: "column",
     gap: SPACING.sm,
-    display: "flex",
   },
   container: {
     flex: 1,
     backgroundColor: COLORS.white,
-    padding: SPACING.lg,
-    paddingTop: SPACING.xxl,
+    ...commonStyles.px6,
+    ...commonStyles.pt10,
     justifyContent: "flex-start",
   },
   title: {
-    fontSize: 26,
-    fontWeight: "700",
+    ...commonStyles.heading4,
     textAlign: "left",
-    marginBottom: SPACING.xs,
+    ...commonStyles.mb1,
   },
   subtitle: {
     fontSize: 18,
     color: COLORS.text,
     fontWeight: "500",
     textAlign: "left",
-    marginBottom: SPACING.xs,
+    ...commonStyles.mb1,
   },
   currentMonthContainer: {
-    flexDirection: "row",
-    gap: SPACING.sm,
-    marginBottom: SPACING.md,
-    marginTop: SPACING.md,
-    display: "flex",
+    ...commonStyles.flexRow,
+    ...commonStyles.mb4,
+    ...commonStyles.mt4,
   },
   buttonContainer: {
-    gap: SPACING.md,
-    display: "flex",
+    gap: SPACING.xs,
     flexDirection: "column",
     width: "100%",
+  },
+  expenseSummaryContainer: {
+    ...commonStyles.flexRow,
+    width: "100%",
+    ...commonStyles.mb4,
   },
   width50: {
     width: "50%",
   },
   button: {
-    paddingVertical: SPACING.md,
-    paddingHorizontal: SPACING.sm,
+    ...commonStyles.py4,
+    ...commonStyles.px2,
     borderRadius: 8,
     alignItems: "center",
+    gap: SPACING.xs,
   },
   dropdown: {
     height: 40,
@@ -230,7 +258,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 12,
     backgroundColor: COLORS.transparent,
-    width: "50%",
+    flex: 1,
     borderColor: COLORS.border,
   },
   dropdownContainer: {
@@ -238,18 +266,17 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
   },
   totalMandatoryExpenseContainer: {
-    backgroundColor: COLORS.transparent,
-    color: COLORS.warning,
-    padding: SPACING.md,
+    backgroundColor: COLORS.warning50,
+    ...commonStyles.p4,
     borderColor: COLORS.warning100,
     borderWidth: 1,
     borderRadius: 10,
-    width: "50%",
+    flex: 1,
   },
   totalMandatoryTitle: {
     color: COLORS.warning,
     fontSize: 14,
-    marginBottom: 4,
+    ...commonStyles.mb1,
     fontWeight: "500",
   },
   totalMandatoryExpense: {
@@ -258,18 +285,17 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   totalNonMandatoryExpenseContainer: {
-    backgroundColor: COLORS.transparent,
-    color: COLORS.secondary,
-    padding: SPACING.md,
+    backgroundColor: COLORS.secondary50,
+    ...commonStyles.p4,
     borderColor: COLORS.secondary100,
     borderWidth: 1,
     borderRadius: 10,
-    width: "50%",
+    flex: 1,
   },
   totalNonMandatoryTitle: {
     color: COLORS.secondary,
     fontSize: 14,
-    marginBottom: 4,
+    ...commonStyles.mb1,
     fontWeight: "500",
   },
   totalNonMandatoryExpense: {
@@ -279,10 +305,10 @@ const styles = StyleSheet.create({
   },
   totalExpenseContainer: {
     backgroundColor: COLORS.primary,
-    color: COLORS.white,
-    padding: SPACING.md,
+    ...commonStyles.p4,
     borderRadius: 10,
-    marginBottom: SPACING.md,
+    ...commonStyles.mb4,
+    width: "100%",
   },
   totalExpenseTitle: {
     color: COLORS.white,
@@ -294,20 +320,11 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: "700",
   },
-  errorText: {
-    color: "red",
-    fontSize: 12,
-    marginTop: 4,
-  },
-
   placeholderStyle: {
-    fontSize: 14,
-    color: COLORS.text,
+    ...commonStyles.dropdownPlaceholder,
   },
-
   selectedTextStyle: {
-    fontSize: 14,
-    color: COLORS.text,
+    ...commonStyles.dropdownSelected,
   },
   primaryBtn: {
     backgroundColor: COLORS.primary,
@@ -316,8 +333,6 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.secondary,
   },
   buttonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
+    ...commonStyles.buttonText,
   },
 });
