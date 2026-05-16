@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
   StyleSheet,
   Text,
@@ -7,10 +7,18 @@ import {
   View,
 } from "react-native";
 
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from "@react-navigation/native";
 import { Dropdown } from "react-native-element-dropdown";
-
 import { EXPENSE_OPTIONS } from "../src/constants/expenses";
-import { saveExpense } from "../src/storage/expenseStorage";
+import {
+  getExpenseById,
+  saveExpense,
+  updateExpensefn,
+} from "../src/storage/expenseStorage";
 import { COLORS } from "../src/theme/colors";
 import { commonStyles } from "../src/theme/commonStyles";
 import { SPACING } from "../src/theme/spacing";
@@ -19,6 +27,29 @@ export default function AddExpense() {
   const [expense, setExpense] = useState<string>("");
   const [amount, setAmount] = useState<number | null>(null);
   const [type, setType] = useState<string>("MANDATORY");
+  const route = useRoute();
+  const expenseId = route.params?.expenseId as string | undefined;
+  const [, setEditingExpenseId] = useState<string | null>(expenseId ?? null);
+
+  const navigation = useNavigation();
+  const loadEditingExpense = useCallback(async () => {
+    if (!expenseId) {
+      return;
+    }
+
+    const expenseToEdit = await getExpenseById(expenseId);
+    if (!expenseToEdit) {
+      console.log(`Expense not found for edit id: ${expenseId}`);
+      setEditingExpenseId(null);
+      return;
+    }
+
+    setEditingExpenseId(expenseId);
+    setExpense(expenseToEdit.expense || "");
+    setAmount(Number(expenseToEdit.amount) || null);
+    setType(expenseToEdit.type || "MANDATORY");
+    console.log("Editing expense:", expenseToEdit);
+  }, [expenseId]);
 
   const [isFocus, setIsFocus] = useState<boolean>(false);
 
@@ -29,17 +60,49 @@ export default function AddExpense() {
     value: item,
   }));
 
+  const resetForm = () => {
+    setExpense("");
+    setAmount(null);
+    setType("MANDATORY");
+    setIsFocus(false);
+    setErrors({});
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      if (expenseId) {
+        loadEditingExpense();
+      } else {
+        resetForm();
+        setEditingExpenseId(null);
+      }
+
+      return () => {
+        resetForm();
+        setEditingExpenseId(null);
+      };
+    }, [expenseId, loadEditingExpense]),
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        navigation.setParams({ expenseId: null });
+      };
+    }, [navigation]),
+  );
+
   const validate = () => {
     let valid = true;
     let newErrors: { [key: string]: string } = {};
 
     if (!expense) {
-      newErrors.expense = "Please select an expense";
+      newErrors.expense = "Please select an expense type";
       valid = false;
     }
 
     if (!amount || isNaN(amount)) {
-      newErrors.amount = "Enter valid amount";
+      newErrors.amount = "Please enter valid amount";
       valid = false;
     }
 
@@ -50,6 +113,50 @@ export default function AddExpense() {
 
     setErrors(newErrors);
     return valid;
+  };
+
+  const addExpense = async () => {
+    if (validate()) {
+      const data = {
+        expense,
+        amount,
+        type,
+        month: new Date().toLocaleString("default", { month: "long" }),
+        year: new Date().getFullYear(),
+        createdAt: Date.now(),
+        id: Date.now().toString(),
+      };
+
+      await saveExpense(data);
+
+      // reset form
+      setExpense("");
+      setAmount(null);
+      setType("MANDATORY");
+
+      alert("Expense saved!");
+
+      // TODO: save to storage
+    }
+  };
+
+  const updateExpense = async () => {
+    if (validate() && expenseId) {
+      const data = {
+        expense,
+        amount,
+        type,
+        id: expenseId,
+      };
+
+      await updateExpensefn(data);
+
+      setExpense("");
+      setAmount(null);
+      setType("MANDATORY");
+
+      navigation.goBack();
+    }
   };
 
   const styles = StyleSheet.create({
@@ -112,15 +219,16 @@ export default function AddExpense() {
       ...commonStyles.p4,
       borderRadius: 10,
       borderWidth: 1,
-      borderColor: COLORS.border,
       alignItems: "center",
+      backgroundColor: COLORS.gray200,
+      borderColor: COLORS.gray400,
     },
     activeType: {
-      backgroundColor: COLORS.primary,
-      borderColor: COLORS.primary,
+      backgroundColor: COLORS.warning100,
+      borderColor: COLORS.warning400,
     },
     activeTypeText: {
-      color: COLORS.white,
+      color: COLORS.warning800,
       fontWeight: "500",
     },
     typeText: {
@@ -226,31 +334,12 @@ export default function AddExpense() {
       {/* Save Button */}
       <TouchableOpacity
         style={styles.saveButton}
-        onPress={async () => {
-          if (validate()) {
-            const data = {
-              expense,
-              amount,
-              type,
-              month: new Date().toLocaleString("default", { month: "long" }),
-              year: new Date().getFullYear(),
-              id: Date.now().toString(),
-            };
-
-            await saveExpense(data);
-
-            // reset form
-            setExpense("");
-            setAmount(null);
-            setType("MANDATORY");
-
-            alert("Expense saved!");
-
-            // TODO: save to storage
-          }
-        }}
+        disabled={Object.keys(errors).length > 0}
+        onPress={() => (expenseId ? updateExpense() : addExpense())}
       >
-        <Text style={styles.saveText}>Save Expense</Text>
+        <Text style={styles.saveText}>
+          {expenseId ? "Update Expense" : "Save Expense"}
+        </Text>
       </TouchableOpacity>
     </View>
   );

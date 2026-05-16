@@ -15,6 +15,26 @@ export const saveExpense = async (expense) => {
   }
 };
 
+export const updateExpensefn = async (updatedExpense) => {
+  try {
+    const existing = await AsyncStorage.getItem(KEY);
+    const expenses = existing ? JSON.parse(existing) : [];
+    const index = expenses.findIndex((e) => e.id === updatedExpense.id);
+
+    if (index !== -1) {
+      expenses[index] = {
+        ...expenses[index],
+        ...updatedExpense,
+      };
+      await AsyncStorage.setItem(KEY, JSON.stringify(expenses));
+    } else {
+      console.log(`Expense with id ${updatedExpense.id} not found for update.`);
+    }
+  } catch (error) {
+    console.log("Error updating expense:", error);
+  }
+};
+
 export const getExpenses = async () => {
   try {
     const data = await AsyncStorage.getItem(KEY);
@@ -43,5 +63,25 @@ export const getExpensesByMonthYear = async (month, year) => {
   } catch (error) {
     console.log("Error fetching expenses by month and year:", error);
     return [];
+  }
+};
+
+export const getExpenseById = async (id) => {
+  try {
+    const expenses = await getExpenses();
+    return expenses.find((expense) => expense.id === id);
+  } catch (error) {
+    console.log("Error fetching expense by id:", error);
+    return null;
+  }
+};
+
+export const deleteExpenseById = async (id) => {
+  try {
+    const expenses = await getExpenses();
+    const updatedExpenses = expenses.filter((expense) => expense.id !== id);
+    await AsyncStorage.setItem(KEY, JSON.stringify(updatedExpenses));
+  } catch (error) {
+    console.log("Error deleting expense:", error);
   }
 };

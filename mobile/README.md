@@ -32,7 +32,7 @@ Make sure you have the following installed before starting:
 Run these commands from the project root or inside `mobile/`:
 
 ```bash
-cd "c:/Users/Saravana/Projects/Mobile apps/expense-tracker/mobile"
+cd "c:\Users\Saravana\expense-tracker\mobile"
 npm install
 ```
 
@@ -66,7 +66,7 @@ npm run android
 If moving is not convenient, create a Windows junction for the `mobile` folder.
 
 ```powershell
-mklink /J C:\expensetracker "C:\Users\Saravana\Projects\Mobile apps\expense-tracker\mobile"
+mklink /J C:\expensetracker "c:\Users\Saravana\expense-tracker\mobile"
 cd C:\expensetracker
 npm install
 npm run android
@@ -101,6 +101,19 @@ cd android
 gradlew.bat clean
 ```
 
+### if npm run android or npx expo run:android failed
+
+```bash
+cd android
+./gradlew clean
+
+cd ../
+rmf node_modules
+npm install
+
+./gradlew assembleDebug
+```
+
 ## 4. Running the app on an Android emulator
 
 ### Start the Android emulator
@@ -113,7 +126,7 @@ gradlew.bat clean
 ### Run the app from the `mobile/` folder
 
 ```bash
-cd "c:/Users/Saravana/Projects/Mobile apps/expense-tracker/mobile"
+cd "c:\Users\Saravana\expense-tracker\mobile"
 npm run android
 ```
 
@@ -124,7 +137,7 @@ This command uses Expo and the native Android project.
 If you want to start Metro and then launch the emulator:
 
 ```bash
-cd "c:/Users/Saravana/Projects/Mobile apps/expense-tracker/mobile"
+cd "c:\Users\Saravana\expense-tracker\mobile"
 npm start
 ```
 
@@ -146,7 +159,7 @@ Use the following commands inside `mobile/`:
 If you want to export bundles and assets for offline hosting or review, use Expo export.
 
 ```bash
-cd "c:/Users/Saravana/Projects/Mobile apps/expense-tracker/mobile"
+cd "c:\Users\Saravana\expense-tracker\mobile"
 npx expo export --output-dir export
 ```
 
@@ -158,6 +171,16 @@ This generates an `export/` folder with the production JS bundle and assets.
 - It is useful when you need a standalone static bundle or want to inspect what gets packaged.
 
 ## 7. Additional troubleshooting
+
+### Android package configuration
+
+If you encounter `BuildConfig` resolution errors during Android builds, ensure the Kotlin source files match the app package:
+
+- **App package**: `com.work.saravanasundaram.expense.tracker` (defined in `app.json` and `android/app/build.gradle`)
+- **Source location**: `android/app/src/main/java/com/work/saravanasundaram/expense/tracker/`
+- **Files**: `MainActivity.kt` and `MainApplication.kt` must have `package com.work.saravanasundaram.expense.tracker`
+
+The package must match exactly for `BuildConfig` fields like `DEBUG`, `IS_NEW_ARCHITECTURE_ENABLED`, etc. to be accessible.
 
 ### Metro configuration issues
 
@@ -192,7 +215,7 @@ This ensures proper serialization for Expo projects and enables required functio
 
 ```bash
 cd android
-gradlew.bat clean
+./gradlew.bat clean
 cd ..
 rm -rf .cxx build .gradle node_modules/.cache
 ```

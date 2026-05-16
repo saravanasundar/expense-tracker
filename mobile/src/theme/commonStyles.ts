@@ -17,7 +17,7 @@ export const commonStyles = StyleSheet.create({
 
   containerWithPaddingLarge: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.white,
     padding: SPACING.lg,
   },
 

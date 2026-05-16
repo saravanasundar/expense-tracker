@@ -77,7 +77,7 @@ export default function Home() {
       <Text style={styles.title}>Hello, Saravana 👋</Text>
       <Text style={styles.subtitle}>Track your expenses smarter</Text>
 
-      <View style={styles.currentMonthContainer}>
+      <View style={styles.filterContainer}>
         <Dropdown
           style={[
             styles.dropdown,
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     textAlign: "left",
     ...commonStyles.mb1,
   },
-  currentMonthContainer: {
+  filterContainer: {
     ...commonStyles.flexRow,
     ...commonStyles.mb4,
     ...commonStyles.mt4,
@@ -266,15 +266,15 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
   },
   totalMandatoryExpenseContainer: {
-    backgroundColor: COLORS.warning50,
+    backgroundColor: COLORS.secondary50,
     ...commonStyles.p4,
-    borderColor: COLORS.warning100,
+    borderColor: COLORS.secondary100,
     borderWidth: 1,
     borderRadius: 10,
     flex: 1,
   },
   totalMandatoryTitle: {
-    color: COLORS.warning,
+    color: COLORS.secondary,
     fontSize: 14,
     ...commonStyles.mb1,
     fontWeight: "500",
@@ -285,15 +285,15 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   totalNonMandatoryExpenseContainer: {
-    backgroundColor: COLORS.secondary50,
+    backgroundColor: COLORS.warning50,
     ...commonStyles.p4,
-    borderColor: COLORS.secondary100,
+    borderColor: COLORS.warning100,
     borderWidth: 1,
     borderRadius: 10,
     flex: 1,
   },
   totalNonMandatoryTitle: {
-    color: COLORS.secondary,
+    color: COLORS.warning,
     fontSize: 14,
     ...commonStyles.mb1,
     fontWeight: "500",

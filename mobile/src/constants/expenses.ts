@@ -44,5 +44,10 @@ export const EXPENSE_OPTIONS = [
   "Rapido",
   "Haircut",
   "ACT Bill",
-  "Google One Storage"
+  "Google One Storage",
 ];
+
+export enum expenseType {
+  MANDATORY = "Mandatory",
+  NON_MANDATORY = "Non Mandatory",
+}
