@@ -45,10 +45,10 @@ export const getExpenses = async () => {
   }
 };
 
-export const getExpensesByMonthYear = async (month, year) => {
+export const getExpensesByMonthYear = async (month, year, limit?: number) => {
   try {
     const expenses = await getExpenses();
-    return expenses.filter((expense) => {
+    let filteredExpenses = expenses.filter((expense) => {
       if (
         typeof expense?.month === "string" &&
         typeof expense?.year === "number"
@@ -60,6 +60,10 @@ export const getExpensesByMonthYear = async (month, year) => {
       }
       return false;
     });
+    if (limit !== undefined) {
+      filteredExpenses = filteredExpenses.slice(0, limit);
+    }
+    return filteredExpenses;
   } catch (error) {
     console.log("Error fetching expenses by month and year:", error);
     return [];

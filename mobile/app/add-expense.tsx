@@ -30,6 +30,7 @@ export default function AddExpense() {
   const route = useRoute();
   const expenseId = route.params?.expenseId as string | undefined;
   const [, setEditingExpenseId] = useState<string | null>(expenseId ?? null);
+  const [comment, setComment] = useState<string>("");
 
   const navigation = useNavigation();
   const loadEditingExpense = useCallback(async () => {
@@ -48,6 +49,7 @@ export default function AddExpense() {
     setExpense(expenseToEdit.expense || "");
     setAmount(Number(expenseToEdit.amount) || null);
     setType(expenseToEdit.type || "MANDATORY");
+    setComment(expenseToEdit.comment || "");
     console.log("Editing expense:", expenseToEdit);
   }, [expenseId]);
 
@@ -124,6 +126,7 @@ export default function AddExpense() {
         month: new Date().toLocaleString("default", { month: "long" }),
         year: new Date().getFullYear(),
         createdAt: Date.now(),
+        comment,
         id: Date.now().toString(),
       };
 
@@ -133,10 +136,10 @@ export default function AddExpense() {
       setExpense("");
       setAmount(null);
       setType("MANDATORY");
+      setComment("");
 
       alert("Expense saved!");
-
-      // TODO: save to storage
+      navigation.goBack();
     }
   };
 
@@ -146,6 +149,7 @@ export default function AddExpense() {
         expense,
         amount,
         type,
+        comment,
         id: expenseId,
       };
 
@@ -154,7 +158,9 @@ export default function AddExpense() {
       setExpense("");
       setAmount(null);
       setType("MANDATORY");
+      setComment("");
 
+      alert("Expense updated!");
       navigation.goBack();
     }
   };
@@ -202,6 +208,12 @@ export default function AddExpense() {
     input: {
       ...commonStyles.input,
       borderColor: errors.amount ? COLORS.danger : COLORS.border,
+    },
+    textarea: {
+      ...commonStyles.input,
+      height: 60,
+      textAlignVertical: "top",
+      borderColor: COLORS.border,
     },
     pickerWrapper: {
       backgroundColor: COLORS.white,
@@ -329,6 +341,18 @@ export default function AddExpense() {
             </Text>
           </TouchableOpacity>
         </View>
+      </View>
+
+      {/* Comments */}
+      <View style={styles.inputGroup}>
+        <Text style={styles.label}>Comment</Text>
+        <TextInput
+          style={styles.textarea}
+          placeholder="Enter comment"
+          value={comment}
+          onChangeText={setComment}
+          multiline
+        />
       </View>
 
       {/* Save Button */}

@@ -1,5 +1,11 @@
 import { router } from "expo-router";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 import { getExpensesByMonthYear } from "@/src/storage/expenseStorage";
 import { formattedPrice } from "@/src/utils/currency.util";
@@ -10,7 +16,8 @@ import {
   getYearsForDropdown,
 } from "@/src/utils/date-time.util";
 import { FontAwesome } from "@expo/vector-icons";
-import { useEffect, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import { useCallback, useEffect, useState } from "react";
 import { Dropdown } from "react-native-element-dropdown";
 import { COLORS } from "../src/theme/colors";
 import { commonStyles } from "../src/theme/commonStyles";
@@ -28,6 +35,7 @@ export default function Home() {
     useState<any>();
   const [isMonthFocus, setIsMonthFocus] = useState<boolean>(false);
   const [isYearFocus, setIsYearFocus] = useState<boolean>(false);
+  const [expenses, setExpenses] = useState([]);
 
   const totalExpenseFn = async () => {
     const expenses = await getExpensesByMonthYear(currentMonth, currentYear);
@@ -36,6 +44,11 @@ export default function Home() {
         expenses.reduce((sum, expense) => sum + Number(expense.amount) || 0, 0),
       ),
     );
+  };
+
+  const loadExpenses = async () => {
+    const data = await getExpensesByMonthYear(currentMonth, currentYear, 10);
+    setExpenses(data);
   };
 
   const totalMandatoryExpenseFn = async () => {
@@ -70,7 +83,44 @@ export default function Home() {
     totalExpenseFn();
     totalMandatoryExpenseFn();
     totalNonMandatoryExpenseFn();
+    loadExpenses();
+  }, []);
+
+  useEffect(() => {
+    totalExpenseFn();
+    totalMandatoryExpenseFn();
+    totalNonMandatoryExpenseFn();
+    loadExpenses();
   }, [currentMonth, currentYear]);
+
+  useFocusEffect(
+    useCallback(() => {
+      totalExpenseFn();
+      totalMandatoryExpenseFn();
+      totalNonMandatoryExpenseFn();
+      loadExpenses();
+    }, [currentMonth, currentYear]),
+  );
+
+  const renderItem = ({ item }: { item: any }) => (
+    <View style={styles.card}>
+      <View>
+        <Text style={styles.expense}>{item.expense}</Text>
+      </View>
+      <Text style={styles.amount}>₹ {item.amount}</Text>
+      <View
+        style={[
+          styles.expenseType,
+          {
+            backgroundColor:
+              item.type === "MANDATORY"
+                ? COLORS.secondary300
+                : COLORS.warning300,
+          },
+        ]}
+      ></View>
+    </View>
+  );
 
   return (
     <View style={styles.container}>
@@ -195,6 +245,24 @@ export default function Home() {
           </TouchableOpacity>
         </View>
       </View>
+
+      <View style={styles.recentExpensesContainer}>
+        <Text style={[styles.subtitle, commonStyles.m0]}>Recent Expenses</Text>
+
+        <TouchableOpacity
+          style={styles.linkButton}
+          onPress={() => router.push("/expenses")}
+        >
+          <Text style={styles.linkText}>View All</Text>
+        </TouchableOpacity>
+      </View>
+
+      <FlatList
+        data={expenses}
+        keyExtractor={(item) => item.id}
+        renderItem={renderItem}
+        ListEmptyComponent={<Text style={styles.noExpenses}>No expenses</Text>}
+      />
     </View>
   );
 }
@@ -334,5 +402,61 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     ...commonStyles.buttonText,
+  },
+  recentExpensesContainer: {
+    marginTop: SPACING.md,
+    borderBottomColor: COLORS.border,
+    borderBottomWidth: 1,
+    paddingBottom: SPACING.xs,
+    display: "flex",
+    alignContent: "flex-end",
+    justifyContent: "space-between",
+    width: "100%",
+    flexDirection: "row",
+  },
+  linkText: {
+    color: COLORS.success,
+    fontSize: 12,
+    fontWeight: "500",
+  },
+  linkButton: {
+    display: "flex",
+    alignItems: "flex-end",
+    justifyContent: "center",
+    padding: 0,
+  },
+  noExpenses: {
+    textAlign: "center",
+    color: COLORS.textSecondary,
+    marginTop: 20,
+    fontSize: 14,
+  },
+  card: {
+    // ...commonStyles.cardPadded,
+    ...commonStyles.flexBetween,
+    borderWidth: 0,
+    borderColor: "transparent",
+    borderRadius: 0,
+    gap: SPACING.sm,
+    padding: SPACING.sm,
+    boxShadow: "none",
+    backgroundColor: COLORS.white,
+  },
+  expense: {
+    fontWeight: "600",
+    fontSize: 14,
+    color: COLORS.text,
+  },
+  expenseType: {
+    borderRadius: "50%",
+    fontWeight: "700",
+    width: 6,
+    height: 6,
+  },
+  amount: {
+    fontWeight: "600",
+    fontSize: 14,
+    color: COLORS.black,
+    marginLeft: "auto",
   },
 });

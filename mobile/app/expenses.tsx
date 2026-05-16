@@ -73,13 +73,9 @@ export default function ExpenseList() {
 
   useFocusEffect(
     useCallback(() => {
-      return () => {
-        loadExpenses();
-        totalExpenseFn();
-        setCurrentMonth(getCurrentMonth());
-        setCurrentYear(getCurrentYear());
-      };
-    }, []),
+      loadExpenses();
+      totalExpenseFn();
+    }, [currentMonth, currentYear]),
   );
 
   const renderItem = ({ item }: { item: any }) => (
@@ -90,7 +86,6 @@ export default function ExpenseList() {
           <DateText value={item.createdAt} pattern="MMM dd, yyyy - hh:mm a" />
         </Text>
       </View>
-
       <View style={{ alignItems: "flex-end" }}>
         <Text
           style={[
@@ -109,7 +104,6 @@ export default function ExpenseList() {
         </Text>
         <Text style={styles.amount}>₹ {item.amount}</Text>
       </View>
-
       <View style={{ ...commonStyles.flexRow, ...commonStyles.mt2 }}>
         <TouchableOpacity onPress={() => editExpense(item.id)}>
           <MaterialCommunityIcons
@@ -127,6 +121,11 @@ export default function ExpenseList() {
           />
         </TouchableOpacity>
       </View>
+      {item.comment && (
+        <View style={styles.commentContainer}>
+          <Text style={styles.comment}>{item.comment}</Text>
+        </View>
+      )}
     </View>
   );
 
@@ -230,6 +229,7 @@ const styles = StyleSheet.create({
     boxShadow: `0 2px 4px ${COLORS.shadow}`,
     borderColor: COLORS.gray200,
     borderWidth: 1,
+    flexWrap: "wrap",
   },
   expense: {
     fontWeight: "600",
@@ -311,5 +311,18 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     marginLeft: "auto",
     color: COLORS.primary,
+  },
+  commentContainer: {
+    width: "100%",
+    marginTop: 8,
+    borderTopColor: COLORS.gray200,
+    borderTopWidth: 1,
+    paddingTop: 8,
+    paddingStart: 8,
+  },
+  comment: {
+    fontSize: 12,
+    color: COLORS.textSecondary,
+    fontStyle: "italic",
   },
 });
